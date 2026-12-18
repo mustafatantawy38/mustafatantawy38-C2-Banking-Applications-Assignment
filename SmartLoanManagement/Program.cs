@@ -49,12 +49,10 @@ Console.Write("Enter annual interest rate (%): ");
 decimal annualInterestRate = decimal.Parse(Console.ReadLine()!);
 
 
-// VALIDATION
 
 bool isValid = true;
 string errorMessage = "";
 
-// Validate National ID
 
 if (nationalId.Length != 14)
 {
@@ -126,7 +124,6 @@ if (isValid)
 }
 
 
-// DISPLAY VALIDATION RESULT
 
 if (!isValid)
 {
@@ -134,7 +131,7 @@ if (!isValid)
 }
 else
 {
-    // FORMAT CUSTOMER NAME WITHOUT ARRAYS OR LINQ
+    // handling the full name formatting
 
     string formattedName = "";
     bool capitalizeNext = true;
@@ -184,20 +181,17 @@ else
     }
 
 
-    // MASK NATIONAL ID
 
     string maskedNationalId = new string('*', 10) +
                               nationalId.Substring(10, 4);
 
 
-    // GENERATE CUSTOMER REFERENCE
 
     string customerReference =
         "LN-" + applicationDate.ToString("yyyyMMdd") +
         "-" + nationalId.Substring(10, 4);
 
 
-    // CALCULATE CUSTOMER AGE
 
     int customerAge = applicationDate.Year - dateOfBirth.Year;
 
@@ -224,7 +218,6 @@ else
     int remainingEmploymentMonths = employmentMonths % 12;
 
 
-    // DISPLAY CUSTOMER INFORMATION
 
     Console.WriteLine("\n===== CUSTOMER INFORMATION =====");
 
@@ -331,7 +324,7 @@ else
         $"Remaining Monthly Income: {remainingMonthlyIncome:F2} EGP");
 
 
-    // STORY 2.3 - FLAT INTEREST PLAN
+    //  FLAT INTEREST PLAN
 
     decimal flatTotalInterest =
         requestedAmount * annualInterestRate * durationInMonths / 1200;
@@ -349,7 +342,7 @@ else
         flatMonthlyInstallment, 2, MidpointRounding.AwayFromZero);
 
 
-    // STORY 2.3 - REDUCING BALANCE TOTAL INTEREST
+    //  REDUCING BALANCE TOTAL INTEREST
 
     decimal openingBalance = requestedAmount;
     decimal reducingBalanceTotalInterest = 0;
@@ -434,4 +427,121 @@ else
 
     Console.WriteLine(
         $"\nLower Total Cost: {lowerCostPlan}");
+
+
+
+    string riskClassification;
+
+    if (updatedDebtToIncomeRatio <= 20)
+    {
+        riskClassification = "Low Risk";
+    }
+    else if (updatedDebtToIncomeRatio <= 30)
+    {
+        riskClassification = "Medium Risk";
+    }
+    else if (updatedDebtToIncomeRatio <= 40)
+    {
+        riskClassification = "High Risk";
+    }
+    else
+    {
+        riskClassification = "Unacceptable Risk";
+    }
+
+
+
+    bool isEligible = true;
+    string rejectionReasons = "";
+
+
+
+    if (customerAge < 21 || customerAge > 60)
+    {
+        isEligible = false;
+        rejectionReasons +=
+            "Customer age must be between 21 and 60 years."
+            + Environment.NewLine;
+    }
+
+
+
+    if (monthlyNetIncome < 5000)
+    {
+        isEligible = false;
+        rejectionReasons +=
+            "Monthly net income must be at least 5,000.00 EGP."
+            + Environment.NewLine;
+    }
+
+
+    // Check employment duration
+
+    if (employmentMonths < 6)
+    {
+        isEligible = false;
+        rejectionReasons +=
+            "Employment duration must be at least 6 completed months."
+            + Environment.NewLine;
+    }
+
+
+
+    if (durationInMonths < 6 || durationInMonths > 60)
+    {
+        isEligible = false;
+        rejectionReasons +=
+            "Financing duration must be between 6 and 60 months."
+            + Environment.NewLine;
+    }
+
+
+
+    if (requestedAmount > 500000)
+    {
+        isEligible = false;
+        rejectionReasons +=
+            "Requested financing amount must not exceed 500,000.00 EGP."
+            + Environment.NewLine;
+    }
+
+
+
+    if (updatedDebtToIncomeRatio > 40)
+    {
+        isEligible = false;
+        rejectionReasons +=
+            "Updated debt-to-income ratio must not exceed 40.00%."
+            + Environment.NewLine;
+    }
+
+
+    // Check remaining monthly income
+
+    if (remainingMonthlyIncome < 2000)
+    {
+        isEligible = false;
+        rejectionReasons +=
+            "Remaining monthly income must be at least 2,000.00 EGP."
+            + Environment.NewLine;
+    }
+
+
+
+    Console.WriteLine("\n===== RISK AND ELIGIBILITY =====");
+
+    Console.WriteLine($"Risk Classification: {riskClassification}");
+
+    if (isEligible)
+    {
+        Console.WriteLine("Application Decision: APPROVED");
+    }
+    else
+    {
+        Console.WriteLine("Application Decision: REJECTED");
+        Console.WriteLine("Rejection Reasons:");
+
+        Console.Write(rejectionReasons);
+    }
+
 }
