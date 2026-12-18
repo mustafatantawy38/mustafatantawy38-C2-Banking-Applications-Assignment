@@ -1,12 +1,18 @@
-﻿string correctPin = "1234";
+﻿
+string correctPin = "1234";
 int attemptsLeft = 3;
 bool isAuthenticated = false;
+
 decimal balance = 15000m;
 bool isRunning = true;
+
 decimal totalWithdrawn = 0m;
+decimal totalDeposited = 0m;
+
 int notes200 = 20;
 int notes100 = 30;
 
+// CUSTOMER AUTHENTICATION
 
 while (attemptsLeft > 0 && !isAuthenticated)
 {
@@ -31,6 +37,8 @@ if (!isAuthenticated)
     Console.WriteLine("Access denied. Your account is blocked.");
 }
 
+// ATM MENU
+
 if (isAuthenticated)
 {
     while (isRunning)
@@ -44,12 +52,13 @@ if (isAuthenticated)
         Console.Write("Choose an option: ");
         string? choice = Console.ReadLine();
 
-        // Handle user choice:
         switch (choice)
         {
             case "1":
                 Console.WriteLine($"Your current balance is: {balance} EGP");
                 break;
+
+            // WITHDRAW CASH
 
             case "2":
                 Console.Write("Enter withdrawal amount: ");
@@ -86,7 +95,8 @@ if (isAuthenticated)
                             notes200Needed = notes200;
                         }
 
-                        decimal remainingAmount = withdrawalAmount - (notes200Needed * 200);
+                        decimal remainingAmount =
+                            withdrawalAmount - (notes200Needed * 200);
 
                         int notes100Needed = (int)(remainingAmount / 100);
 
@@ -95,7 +105,6 @@ if (isAuthenticated)
                             Console.WriteLine("Withdrawal can be processed.");
                             Console.WriteLine($"200 EGP notes: {notes200Needed}");
                             Console.WriteLine($"100 EGP notes: {notes100Needed}");
-
 
                             notes200 -= notes200Needed;
                             notes100 -= notes100Needed;
@@ -117,11 +126,84 @@ if (isAuthenticated)
                 {
                     Console.WriteLine("Invalid amount. Please enter a valid number.");
                 }
+
                 break;
 
+            // DEPOSIT CASH
+
             case "3":
-                Console.WriteLine("Deposit Cash selected.");
+                Console.Write("Enter number of notes to deposit: ");
+                string? notesInput = Console.ReadLine();
+
+                if (int.TryParse(notesInput, out int numberOfNotes) && numberOfNotes > 0)
+                {
+                    decimal depositAmount = 0m;
+                    int depositedNotes200 = 0;
+                    int depositedNotes100 = 0;
+
+                    for (int i = 1; i <= numberOfNotes; i++)
+                    {
+                        Console.Write($"Enter value of note {i}: ");
+                        string? noteInput = Console.ReadLine();
+
+                        if (decimal.TryParse(noteInput, out decimal noteValue))
+                        {
+                            if (noteValue == 100 || noteValue == 200)
+                            {
+                                if (depositAmount + noteValue > 20000)
+                                {
+                                    Console.WriteLine("Maximum deposit limit of 20000 EGP exceeded.");
+                                    break;
+                                }
+
+                                depositAmount += noteValue;
+
+                                if (noteValue == 200)
+                                {
+                                    depositedNotes200++;
+                                }
+                                else
+                                {
+                                    depositedNotes100++;
+                                }
+
+                                Console.WriteLine("Note accepted.");
+                            }
+                            else
+                            {
+                                Console.WriteLine("Invalid denomination. Only 100 and 200 EGP notes are accepted.");
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine("Invalid input. Please enter a valid number.");
+                        }
+                    }
+
+                    if (depositAmount > 0)
+                    {
+                        balance += depositAmount;
+                        totalDeposited += depositAmount;
+
+                        notes200 += depositedNotes200;
+                        notes100 += depositedNotes100;
+
+                        Console.WriteLine($"Total deposited: {depositAmount} EGP");
+                        Console.WriteLine($"New balance: {balance} EGP");
+                    }
+                    else
+                    {
+                        Console.WriteLine("No deposit was made.");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Invalid number of notes.");
+                }
+
                 break;
+
+            // EXIT
 
             case "4":
                 isRunning = false;
