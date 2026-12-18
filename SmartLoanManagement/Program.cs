@@ -1,1 +1,250 @@
-﻿Console.WriteLine("Hello, World!");
+﻿
+using System.Globalization;
+
+// CUSTOMER INFORMATION
+
+Console.Write("Enter application date (DD/MM/YYYY): ");
+DateTime applicationDate = DateTime.ParseExact(
+    Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+Console.Write("Enter full name: ");
+string fullName = Console.ReadLine()!;
+
+Console.Write("Enter national ID: ");
+string nationalId = Console.ReadLine()!;
+
+Console.Write("Enter email: ");
+string email = Console.ReadLine()!;
+
+Console.Write("Enter date of birth (DD/MM/YYYY): ");
+DateTime dateOfBirth = DateTime.ParseExact(
+    Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+Console.Write("Enter employment start date (DD/MM/YYYY): ");
+DateTime employmentStartDate = DateTime.ParseExact(
+    Console.ReadLine()!, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+
+// EMPLOYMENT AND INCOME
+
+Console.Write("Enter monthly net income: ");
+decimal monthlyNetIncome = decimal.Parse(Console.ReadLine()!);
+
+Console.Write("Enter monthly living expenses: ");
+decimal monthlyLivingExpenses = decimal.Parse(Console.ReadLine()!);
+
+Console.Write("Enter existing monthly debt payments: ");
+decimal existingMonthlyDebtPayments = decimal.Parse(Console.ReadLine()!);
+
+
+// FINANCING REQUEST
+
+Console.Write("Enter requested financing amount: ");
+decimal requestedAmount = decimal.Parse(Console.ReadLine()!);
+
+Console.Write("Enter duration in months: ");
+int durationInMonths = int.Parse(Console.ReadLine()!);
+
+Console.Write("Enter annual interest rate (%): ");
+decimal annualInterestRate = decimal.Parse(Console.ReadLine()!);
+
+
+// VALIDATION
+
+bool isValid = true;
+string errorMessage = "";
+
+// Validate National ID
+
+if (nationalId.Length != 14)
+{
+    isValid = false;
+    errorMessage = "Error: National identification number must contain exactly 14 digits.";
+}
+else
+{
+    for (int i = 0; i < nationalId.Length; i++)
+    {
+        if (nationalId[i] < '0' || nationalId[i] > '9')
+        {
+            isValid = false;
+            errorMessage = "Error: National identification number must contain exactly 14 digits.";
+            break;
+        }
+    }
+}
+
+// Validate remaining information in the required order
+
+if (isValid)
+{
+    if (dateOfBirth > applicationDate)
+    {
+        isValid = false;
+        errorMessage = "Error: Date of birth cannot be in the future.";
+    }
+    else if (employmentStartDate > applicationDate)
+    {
+        isValid = false;
+        errorMessage = "Error: Employment start date cannot be in the future.";
+    }
+    else if (employmentStartDate < dateOfBirth)
+    {
+        isValid = false;
+        errorMessage = "Error: Employment start date cannot be earlier than the date of birth.";
+    }
+    else if (monthlyNetIncome <= 0)
+    {
+        isValid = false;
+        errorMessage = "Error: Monthly net income must be greater than zero.";
+    }
+    else if (monthlyLivingExpenses < 0)
+    {
+        isValid = false;
+        errorMessage = "Error: Monthly living expenses cannot be negative.";
+    }
+    else if (existingMonthlyDebtPayments < 0)
+    {
+        isValid = false;
+        errorMessage = "Error: Existing monthly debt payments cannot be negative.";
+    }
+    else if (requestedAmount <= 0)
+    {
+        isValid = false;
+        errorMessage = "Error: Requested financing amount must be greater than zero.";
+    }
+    else if (durationInMonths <= 0)
+    {
+        isValid = false;
+        errorMessage = "Error: Financing duration must be greater than zero.";
+    }
+    else if (annualInterestRate < 0)
+    {
+        isValid = false;
+        errorMessage = "Error: Annual interest rate cannot be negative.";
+    }
+}
+
+
+// DISPLAY VALIDATION RESULT
+
+if (!isValid)
+{
+    Console.WriteLine(errorMessage);
+}
+else
+{
+    // FORMAT CUSTOMER NAME WITHOUT ARRAYS OR LINQ
+
+    string formattedName = "";
+    bool capitalizeNext = true;
+
+    fullName = fullName.Trim();
+
+    for (int i = 0; i < fullName.Length; i++)
+    {
+        char currentCharacter = fullName[i];
+
+        if (char.IsWhiteSpace(currentCharacter))
+        {
+            if (formattedName.Length > 0 &&
+                formattedName[formattedName.Length - 1] != ' ')
+            {
+                formattedName += " ";
+                capitalizeNext = true;
+            }
+        }
+        else
+        {
+            if (capitalizeNext)
+            {
+                formattedName += char.ToUpper(currentCharacter);
+                capitalizeNext = false;
+            }
+            else
+            {
+                formattedName += char.ToLower(currentCharacter);
+            }
+        }
+    }
+
+    fullName = formattedName;
+
+
+    // FORMAT EMAIL
+
+    email = email.Trim().ToLower();
+
+    int atPosition = email.IndexOf('@');
+    string emailProvider = "";
+
+    if (atPosition >= 0)
+    {
+        emailProvider = email.Substring(atPosition + 1);
+    }
+
+
+    // MASK NATIONAL ID
+
+    string maskedNationalId = new string('*', 10) +
+                              nationalId.Substring(10, 4);
+
+
+    // GENERATE CUSTOMER REFERENCE
+
+    string customerReference =
+        "LN-" + applicationDate.ToString("yyyyMMdd") +
+        "-" + nationalId.Substring(10, 4);
+
+
+    // CALCULATE CUSTOMER AGE
+
+    int customerAge = applicationDate.Year - dateOfBirth.Year;
+
+    if (applicationDate.Month < dateOfBirth.Month ||
+        (applicationDate.Month == dateOfBirth.Month &&
+         applicationDate.Day < dateOfBirth.Day))
+    {
+        customerAge--;
+    }
+
+
+    // CALCULATE EMPLOYMENT DURATION
+
+    int employmentMonths =
+        (applicationDate.Year - employmentStartDate.Year) * 12
+        + applicationDate.Month - employmentStartDate.Month;
+
+    if (applicationDate.Day < employmentStartDate.Day)
+    {
+        employmentMonths--;
+    }
+
+    int employmentYears = employmentMonths / 12;
+    int remainingEmploymentMonths = employmentMonths % 12;
+
+
+    // DISPLAY CUSTOMER INFORMATION
+
+    Console.WriteLine("\n===== CUSTOMER INFORMATION =====");
+
+    Console.WriteLine($"Customer Reference: {customerReference}");
+    Console.WriteLine($"Application Date: {applicationDate:dd/MM/yyyy}");
+    Console.WriteLine($"Full Name: {fullName}");
+    Console.WriteLine($"National ID: {maskedNationalId}");
+    Console.WriteLine($"Email: {email}");
+    Console.WriteLine($"Email Provider: {emailProvider}");
+    Console.WriteLine($"Date of Birth: {dateOfBirth:dd/MM/yyyy}");
+    Console.WriteLine($"Age: {customerAge} years");
+
+    Console.WriteLine($"Employment Start Date: {employmentStartDate:dd/MM/yyyy}");
+    Console.WriteLine($"Employment Duration: {employmentYears} years and {remainingEmploymentMonths} months");
+
+    Console.WriteLine($"Monthly Net Income: {monthlyNetIncome:F2} EGP");
+    Console.WriteLine($"Monthly Living Expenses: {monthlyLivingExpenses:F2} EGP");
+    Console.WriteLine($"Existing Monthly Debt Payments: {existingMonthlyDebtPayments:F2} EGP");
+
+    Console.WriteLine($"Requested Financing Amount: {requestedAmount:F2} EGP");
+    Console.WriteLine($"Duration: {durationInMonths} months");
+    Console.WriteLine($"Annual Interest Rate: {annualInterestRate:F2}%");
+}
