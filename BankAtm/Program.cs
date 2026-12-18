@@ -2,8 +2,8 @@
 string correctPin = "1234";
 int attemptsLeft = 3;
 bool isAuthenticated = false;
-
-decimal balance = 15000m;
+decimal openingBalance = 15000m;
+decimal balance = openingBalance;
 bool isRunning = true;
 
 decimal totalWithdrawn = 0m;
@@ -207,7 +207,29 @@ if (isAuthenticated)
 
             case "4":
                 isRunning = false;
-                Console.WriteLine("Thank you for using our ATM.");
+
+                Console.WriteLine("\n===== ATM TRANSACTION SUMMARY =====");
+                Console.WriteLine($"Opening Balance: {openingBalance} EGP");
+                Console.WriteLine($"Total Withdrawn: {totalWithdrawn} EGP");
+                Console.WriteLine($"Total Deposited: {totalDeposited} EGP");
+                Console.WriteLine($"Final Balance: {balance} EGP");
+
+                decimal balanceChange = balance - openingBalance;
+
+                if (balanceChange > 0)
+                {
+                    Console.WriteLine($"Your balance increased by {balanceChange} EGP.");
+                }
+                else if (balanceChange < 0)
+                {
+                    Console.WriteLine($"Your balance decreased by {Math.Abs(balanceChange)} EGP.");
+                }
+                else
+                {
+                    Console.WriteLine("Your balance remained unchanged.");
+                }
+
+                Console.WriteLine("\nThank you for using our ATM.");
                 break;
 
             default:
