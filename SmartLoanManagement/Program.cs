@@ -544,4 +544,65 @@ else
         Console.Write(rejectionReasons);
     }
 
+
+    // STORY 2.5 - REPAYMENT SCHEDULE
+
+    if (isEligible)
+    {
+        DateTime firstPaymentDate = applicationDate.AddMonths(1);
+        DateTime finalPaymentDate = applicationDate.AddMonths(durationInMonths);
+
+        Console.WriteLine("\nFirst Payment Date: " +
+            firstPaymentDate.ToString("dd/MM/yyyy"));
+
+        Console.WriteLine("Final Payment Date: " +
+            finalPaymentDate.ToString("dd/MM/yyyy"));
+
+        Console.WriteLine("\n===== MONTHLY REPAYMENT SCHEDULE (REDUCING BALANCE, EGP) =====");
+
+        Console.WriteLine(
+            $"{"No.",4}{"Due Date",14}{"Opening Balance",19}{"Payment",14}{"Interest",13}{"Principal",13}{"Closing Balance",19}");
+
+        decimal scheduleOpeningBalance = requestedAmount;
+
+        for (int month = 1; month <= durationInMonths; month++)
+        {
+            DateTime dueDate = applicationDate.AddMonths(month);
+
+            decimal scheduleInterest = Math.Round(
+                scheduleOpeningBalance * monthlyInterestRate,
+                2,
+                MidpointRounding.AwayFromZero);
+
+            decimal schedulePayment;
+
+            if (month == durationInMonths)
+            {
+                schedulePayment = scheduleOpeningBalance + scheduleInterest;
+            }
+            else
+            {
+                schedulePayment = reducingBalanceInstallment;
+            }
+
+            decimal schedulePrincipal = schedulePayment - scheduleInterest;
+
+            decimal scheduleClosingBalance =
+                scheduleOpeningBalance - schedulePrincipal;
+
+            string dueDateText = dueDate.ToString("dd/MM/yyyy");
+
+            Console.WriteLine(
+                $"{month,4}{dueDateText,14}" +
+                $"{scheduleOpeningBalance,19:F2}" +
+                $"{schedulePayment,14:F2}" +
+                $"{scheduleInterest,13:F2}" +
+                $"{schedulePrincipal,13:F2}" +
+                $"{scheduleClosingBalance,19:F2}");
+
+            scheduleOpeningBalance = scheduleClosingBalance;
+        }
+    }
+
+
 }
