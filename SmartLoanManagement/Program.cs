@@ -247,4 +247,89 @@ else
     Console.WriteLine($"Requested Financing Amount: {requestedAmount:F2} EGP");
     Console.WriteLine($"Duration: {durationInMonths} months");
     Console.WriteLine($"Annual Interest Rate: {annualInterestRate:F2}%");
+
+
+    // FINANCIAL ASSESSMENT - BEFORE FINANCING
+
+    decimal disposableIncome =
+        monthlyNetIncome -
+        monthlyLivingExpenses -
+        existingMonthlyDebtPayments;
+
+    decimal currentDebtToIncomeRatio =
+        (existingMonthlyDebtPayments / monthlyNetIncome) * 100;
+
+
+    // CALCULATE REDUCING BALANCE MONTHLY INSTALLMENT
+
+    decimal monthlyInterestRate = annualInterestRate / 100 / 12;
+
+    decimal reducingBalanceInstallment;
+
+    if (monthlyInterestRate == 0)
+    {
+        reducingBalanceInstallment =
+            requestedAmount / durationInMonths;
+    }
+    else
+    {
+        decimal powerFactor = 1;
+
+        for (int i = 0; i < durationInMonths; i++)
+        {
+            powerFactor *= (1 + monthlyInterestRate);
+        }
+
+        reducingBalanceInstallment =
+            requestedAmount *
+            monthlyInterestRate *
+            powerFactor /
+            (powerFactor - 1);
+    }
+
+    // Round installment before using it in other calculations
+
+    reducingBalanceInstallment = Math.Round(
+        reducingBalanceInstallment, 2, MidpointRounding.AwayFromZero);
+
+
+    // FINANCIAL ASSESSMENT - AFTER FINANCING
+
+    decimal totalMonthlyDebtAfterFinancing =
+        existingMonthlyDebtPayments + reducingBalanceInstallment;
+
+    decimal updatedDebtToIncomeRatio =
+        (totalMonthlyDebtAfterFinancing / monthlyNetIncome) * 100;
+
+    decimal remainingMonthlyIncome =
+        monthlyNetIncome -
+        monthlyLivingExpenses -
+        totalMonthlyDebtAfterFinancing;
+
+
+    // DISPLAY FINANCIAL ASSESSMENT
+
+    Console.WriteLine("\n===== FINANCIAL ASSESSMENT =====");
+
+    Console.WriteLine(
+        $"Disposable Income Before Financing: {disposableIncome:F2} EGP");
+
+    Console.WriteLine(
+        $"Current Debt-to-Income Ratio: {currentDebtToIncomeRatio:F2}%");
+
+    Console.WriteLine(
+        $"New Monthly Installment (Reducing Balance): {reducingBalanceInstallment:F2} EGP");
+
+    Console.WriteLine(
+        $"Total Monthly Debt After Financing: {totalMonthlyDebtAfterFinancing:F2} EGP");
+
+    Console.WriteLine(
+        $"Updated Debt-to-Income Ratio: {updatedDebtToIncomeRatio:F2}%");
+
+    Console.WriteLine(
+        $"Remaining Monthly Income: {remainingMonthlyIncome:F2} EGP");
 }
+
+
+
+
