@@ -260,9 +260,12 @@ else
         (existingMonthlyDebtPayments / monthlyNetIncome) * 100;
 
 
-    // CALCULATE REDUCING BALANCE MONTHLY INSTALLMENT
+    // CALCULATE MONTHLY INTEREST RATE
 
     decimal monthlyInterestRate = annualInterestRate / 100 / 12;
+
+
+    // CALCULATE REDUCING BALANCE MONTHLY INSTALLMENT
 
     decimal reducingBalanceInstallment;
 
@@ -286,8 +289,6 @@ else
             powerFactor /
             (powerFactor - 1);
     }
-
-    // Round installment before using it in other calculations
 
     reducingBalanceInstallment = Math.Round(
         reducingBalanceInstallment, 2, MidpointRounding.AwayFromZero);
@@ -328,8 +329,109 @@ else
 
     Console.WriteLine(
         $"Remaining Monthly Income: {remainingMonthlyIncome:F2} EGP");
+
+
+    // STORY 2.3 - FLAT INTEREST PLAN
+
+    decimal flatTotalInterest =
+        requestedAmount * annualInterestRate * durationInMonths / 1200;
+
+    flatTotalInterest = Math.Round(
+        flatTotalInterest, 2, MidpointRounding.AwayFromZero);
+
+    decimal flatTotalRepayment =
+        requestedAmount + flatTotalInterest;
+
+    decimal flatMonthlyInstallment =
+        flatTotalRepayment / durationInMonths;
+
+    flatMonthlyInstallment = Math.Round(
+        flatMonthlyInstallment, 2, MidpointRounding.AwayFromZero);
+
+
+    // STORY 2.3 - REDUCING BALANCE TOTAL INTEREST
+
+    decimal openingBalance = requestedAmount;
+    decimal reducingBalanceTotalInterest = 0;
+
+    for (int month = 1; month <= durationInMonths; month++)
+    {
+        decimal monthlyInterest = Math.Round(
+            openingBalance * monthlyInterestRate,
+            2,
+            MidpointRounding.AwayFromZero);
+
+        reducingBalanceTotalInterest += monthlyInterest;
+
+        decimal monthlyPayment;
+
+        if (month == durationInMonths)
+        {
+            monthlyPayment = openingBalance + monthlyInterest;
+        }
+        else
+        {
+            monthlyPayment = reducingBalanceInstallment;
+        }
+
+        decimal principalPayment = monthlyPayment - monthlyInterest;
+
+        openingBalance -= principalPayment;
+    }
+
+    reducingBalanceTotalInterest = Math.Round(
+        reducingBalanceTotalInterest, 2, MidpointRounding.AwayFromZero);
+
+    decimal reducingBalanceTotalRepayment =
+        requestedAmount + reducingBalanceTotalInterest;
+
+
+    // CALCULATE DIFFERENCES BETWEEN PLANS
+
+    decimal installmentDifference = Math.Abs(
+        flatMonthlyInstallment - reducingBalanceInstallment);
+
+    decimal interestDifference = Math.Abs(
+        flatTotalInterest - reducingBalanceTotalInterest);
+
+    decimal repaymentDifference = Math.Abs(
+        flatTotalRepayment - reducingBalanceTotalRepayment);
+
+
+    // DETERMINE LOWER TOTAL COST
+
+    string lowerCostPlan;
+
+    if (flatTotalRepayment < reducingBalanceTotalRepayment)
+    {
+        lowerCostPlan = "Flat Interest";
+    }
+    else if (reducingBalanceTotalRepayment < flatTotalRepayment)
+    {
+        lowerCostPlan = "Reducing Balance";
+    }
+    else
+    {
+        lowerCostPlan = "Both plans cost the same";
+    }
+
+
+    // DISPLAY FINANCING PLANS COMPARISON
+
+    Console.WriteLine("\n===== FINANCING PLANS COMPARISON =====");
+
+    Console.WriteLine(
+        $"{"",30}{"Flat Interest",20}{"Reducing Balance",22}{"Difference",18}");
+
+    Console.WriteLine(
+        $"{"Monthly Installment",30}{flatMonthlyInstallment,20:F2}{reducingBalanceInstallment,22:F2}{installmentDifference,18:F2}");
+
+    Console.WriteLine(
+        $"{"Total Interest",30}{flatTotalInterest,20:F2}{reducingBalanceTotalInterest,22:F2}{interestDifference,18:F2}");
+
+    Console.WriteLine(
+        $"{"Total Repayment",30}{flatTotalRepayment,20:F2}{reducingBalanceTotalRepayment,22:F2}{repaymentDifference,18:F2}");
+
+    Console.WriteLine(
+        $"\nLower Total Cost: {lowerCostPlan}");
 }
-
-
-
-
